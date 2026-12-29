@@ -1,15 +1,28 @@
 /* global ExtensionCommon, ChromeUtils, IOUtils, Services, Cc, Ci, Cr */
 "use strict";
 
-var { MailServices } = ChromeUtils.importESModule("resource:///modules/MailServices.sys.mjs");
-var { MessageSend } = ChromeUtils.importESModule("resource:///modules/MessageSend.sys.mjs");
+/**
+ * Loads the internal Thunderbird modules on demand, so a missing module is reported by checkSupport
+ * instead of preventing this API from being loaded.
+ */
+function loadThunderbirdModules() {
+  const { MailServices } = ChromeUtils.importESModule("resource:///modules/MailServices.sys.mjs");
+  const { MessageSend } = ChromeUtils.importESModule("resource:///modules/MessageSend.sys.mjs");
+  if (typeof MessageSend?.prototype?._deliverAsMail != "function") {
+    throw new Error("MessageSend._deliverAsMail not found");
+  }
+  if (typeof MailServices?.outgoingServer?.getServerByIdentity != "function") {
+    throw new Error("MailServices.outgoingServer.getServerByIdentity not found");
+  }
+  return { MailServices, MessageSend };
+}
 
 /**
  * Replaces the delivery file of a MessageSend instance by a signed copy.
  * At this point the file is final: Bcc is stripped, Date, Message-ID, MIME structure
  * and S/MIME or OpenPGP parts are present. The SMTP client only applies dot-stuffing.
  */
-async function signDeliveryFile(msgSend, requestSignature) {
+async function signDeliveryFile(MailServices, msgSend, requestSignature) {
   const server = MailServices.outgoingServer.getServerByIdentity(msgSend._userIdentity);
   if (server?.type != "smtp") {
     // Exchange (EWS/Graph) servers rebuild the message themselves
@@ -17,6 +30,9 @@ async function signDeliveryFile(msgSend, requestSignature) {
   }
 
   const unsignedFile = msgSend._deliveryFile;
+  if (!unsignedFile) {
+    throw new Error("MessageSend._deliveryFile not found, this Thunderbird version is not supported");
+  }
   const message = await IOUtils.read(unsignedFile.path);
   const signatureHeaders = await requestSignature(message.buffer);
   if (signatureHeaders === null || signatureHeaders === undefined) {
@@ -54,18 +70,26 @@ this.dkimSend = class extends ExtensionCommon.ExtensionAPI {
   getAPI(context) {
     return {
       dkimSend: {
+        async checkSupport() {
+          try {
+            loadThunderbirdModules();
+            return null;
+          } catch (error) {
+            console.error("DKIM Signer:", error);
+            return error.message;
+          }
+        },
+
         onBeforeDelivery: new ExtensionCommon.EventManager({
           context,
           name: "dkimSend.onBeforeDelivery",
           register: fire => {
+            const { MailServices, MessageSend } = loadThunderbirdModules();
             const originalDeliverAsMail = MessageSend.prototype._deliverAsMail;
-            if (typeof originalDeliverAsMail != "function") {
-              throw new Error("MessageSend._deliverAsMail not found, Thunderbird version is not supported");
-            }
 
             const signingDeliverAsMail = async function (...args) {
               try {
-                await signDeliveryFile(this, message => fire.async(message));
+                await signDeliveryFile(MailServices, this, message => fire.async(message));
               } catch (error) {
                 // Never send unsigned by accident. Same error handling as in createAndSendMessage
                 console.error("DKIM Signer:", error);

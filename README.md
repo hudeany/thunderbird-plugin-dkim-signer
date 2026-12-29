@@ -11,12 +11,13 @@ It is meant for people who send emails with their own domain through a mail prov
 | 140 ESR | supported, tested with 140.7.1 |
 | 141 to 152 | installable, not tested |
 | 153 ESR | supported, tested with 153.9.0 |
-| 154 and newer | blocked until checked |
+| 154 and newer | installable, not tested |
 
-The add-on is a so-called *experiment add-on*. The official add-on API gives no access to the final message, so this add-on hooks into an internal function of Thunderbird (`MessageSend._deliverAsMail`).
-Internal functions can change with any new version. Therefore the supported versions are limited in `manifest.json`, and Thunderbird disables the add-on after an update to an unsupported version.
+The add-on is a so-called *experiment add-on*. The official add-on API gives no access to the final message, so this add-on hooks into an internal function of Thunderbird (`MessageSend._deliverAsMail`), which can change with any new version.
 
-> **Note:** While the add-on is disabled, emails are sent **without** a DKIM signature and without a warning. Check for a new release of this add-on before you update Thunderbird to a new major version.
+There is no upper version limit, so the add-on stays active after a Thunderbird update. If the internal function is missing in a new version, emails are sent **without** a DKIM signature. In this case the settings page opens at each start of Thunderbird and shows a warning.
+
+> **Note:** After an update of Thunderbird to a new major version, send a test email to another mailbox and check that it is still signed.
 
 ## Features
 
@@ -45,13 +46,15 @@ If your mail provider can create DKIM signatures for your domain, use that inste
 
 Thunderbird warns that the add-on has full access to Thunderbird and your computer. This warning is shown for all experiment add-ons.
 
-There are no automatic updates. To update, install the new `.xpi` file over the existing version. Your keys are kept.
+There are no automatic updates. To update, install the new `.xpi` file over the existing version, your keys are kept.
+
+> **Warning:** Do not uninstall the old version before an update. Uninstalling the add-on deletes all configured keys. Keep a copy of your private keys outside of Thunderbird.
 
 ## Configuration
 
 1. Open the settings of **DKIM Signer** in the add-on manager.
 2. Enter the domain of your sender address and a selector, for example `thunderbird`. Use a selector that is not used by any other mail system of this domain.
-3. Paste an existing private key, or generate a new one with **Generate new RSA key**.
+3. Paste an existing private key, or generate a new one with **Generate new RSA key**. Copy a generated key to a safe place before saving, because it is not displayed again.
 4. Click **Save**. The page then shows the DNS record for this key.
 5. Create this TXT record in the DNS of your domain:
 
@@ -103,7 +106,7 @@ The version is read from the file `build.version`, if it exists, otherwise from 
 
 | File | Content |
 |---|---|
-| `manifest.json` | Add-on description and supported Thunderbird versions |
+| `manifest.json` | Add-on description and minimum Thunderbird version |
 | `api/` | Experiment API, hooks into sending of messages |
 | `background.js` | Connects the API with the signing |
 | `dkim.js` | DKIM signing and key handling |
@@ -112,8 +115,8 @@ The version is read from the file `build.version`, if it exists, otherwise from 
 ### Supporting a new Thunderbird version
 
 1. Check in the Thunderbird source code (`mailnews/compose/src/MessageSend.sys.mjs`) that `_deliverAsMail` still exists and sends the file `_deliveryFile`.
-2. Increase `strict_max_version` in `manifest.json`.
-3. Send test emails: plain text, HTML with attachment, with Bcc and with "Send Later".
+2. Send test emails: plain text, HTML with attachment, with Bcc and with "Send Later".
+3. Add the version to the table in section [Compatibility](#compatibility).
 
 ## License
 

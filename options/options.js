@@ -70,4 +70,13 @@ element("form").addEventListener("submit", async event => {
   }
 });
 
+async function showSupportWarning() {
+  const supportError = await browser.runtime.sendMessage("getSupportError");
+  if (supportError !== null) {
+    element("warningDetails").textContent = `Details: ${supportError}`;
+    element("warning").hidden = false;
+  }
+}
+
 render();
+showSupportWarning();

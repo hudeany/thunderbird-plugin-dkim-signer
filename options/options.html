@@ -8,6 +8,12 @@
 <body>
   <h1>DKIM Signer</h1>
 
+  <div id="warning" role="alert" hidden>
+    <strong>Your emails are sent without a DKIM signature.</strong>
+    <p>This version of DKIM Signer does not work with your Thunderbird version. Check for a <a href="https://github.com/hudeany/thunderbird-plugin-dkim-signer/releases">new release</a>.</p>
+    <p id="warningDetails"></p>
+  </div>
+
   <h2>Keys</h2>
   <p id="empty">No key configured yet. Emails are sent unsigned.</p>
   <div id="keys"></div>

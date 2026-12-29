@@ -1,6 +1,15 @@
 [
   {
     "namespace": "dkimSend",
+    "functions": [
+      {
+        "name": "checkSupport",
+        "type": "function",
+        "async": true,
+        "description": "Resolves to null if this Thunderbird version is supported, otherwise to an error message.",
+        "parameters": []
+      }
+    ],
     "events": [
       {
         "name": "onBeforeDelivery",
