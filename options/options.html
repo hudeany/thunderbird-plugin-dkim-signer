@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <title>DKIM Signer</title>
@@ -8,25 +8,25 @@
 <body>
   <h1>DKIM Signer</h1>
 
-  <h2>Schlüssel</h2>
-  <p id="empty">Noch kein Schlüssel hinterlegt. E-Mails werden unsigniert gesendet.</p>
+  <h2>Keys</h2>
+  <p id="empty">No key configured yet. Emails are sent unsigned.</p>
   <div id="keys"></div>
 
-  <h2>Schlüssel hinzufügen</h2>
+  <h2>Add key</h2>
   <form id="form">
-    <label for="domain">Absenderdomain</label>
+    <label for="domain">Sender domain</label>
     <input id="domain" placeholder="example.org" required>
     <label for="selector">Selector</label>
     <input id="selector" placeholder="thunderbird" required>
-    <label for="privateKey">Privater Schlüssel (PEM, RSA oder Ed25519, ohne Passwort)</label>
+    <label for="privateKey">Private key (PEM, RSA or Ed25519, without password)</label>
     <textarea id="privateKey" rows="10" spellcheck="false" required></textarea>
     <div class="buttons">
-      <button type="button" id="generate">Neuen RSA-Schlüssel erzeugen</button>
-      <button type="submit">Speichern</button>
+      <button type="button" id="generate">Generate new RSA key</button>
+      <button type="submit">Save</button>
     </div>
     <p id="error" role="alert"></p>
   </form>
-  <p>Der private Schlüssel wird unverschlüsselt im Thunderbird-Profil gespeichert.</p>
+  <p>The private key is stored unencrypted in the Thunderbird profile.</p>
 
   <script src="../dkim.js"></script>
   <script src="options.js"></script>

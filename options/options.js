@@ -19,9 +19,9 @@ async function render() {
   for (const key of keys) {
     const entry = document.createElement("div");
     entry.className = "key";
-    const removeButton = createElement("button", "Entfernen");
+    const removeButton = createElement("button", "Remove");
     removeButton.addEventListener("click", async () => {
-      if (confirm(`Schlüssel ${key.selector} für ${key.domain} entfernen?`)) {
+      if (confirm(`Remove key ${key.selector} for ${key.domain}?`)) {
         const remaining = (await loadKeys()).filter(
           other => other.domain != key.domain || other.selector != key.selector
         );
@@ -31,7 +31,7 @@ async function render() {
     });
     entry.append(
       createElement("h3", key.domain),
-      createElement("div", `TXT-Record ${key.selector}._domainkey.${key.domain}`),
+      createElement("div", `TXT record ${key.selector}._domainkey.${key.domain}`),
       createElement("code", await Dkim.createDnsRecord(key.privateKey)),
       removeButton
     );
@@ -54,19 +54,19 @@ element("form").addEventListener("submit", async event => {
     const privateKey = element("privateKey").value.trim();
     const dnsName = /^[a-z0-9_-]+(\.[a-z0-9_-]+)*$/;
     if (!dnsName.test(domain) || !dnsName.test(selector)) {
-      throw new Error("Domain oder Selector ist ungültig (Umlautdomains als xn--... angeben)");
+      throw new Error("Invalid domain or selector (enter internationalized domains as xn--...)");
     }
     // Validates the key as well
     await Dkim.createDnsRecord(privateKey);
     const keys = await loadKeys();
     if (keys.some(key => key.domain == domain && key.selector == selector)) {
-      throw new Error("Für diese Domain und diesen Selector gibt es bereits einen Schlüssel");
+      throw new Error("There is already a key for this domain and selector");
     }
     await browser.storage.local.set({ keys: [...keys, { domain, selector, privateKey }] });
     event.target.reset();
     await render();
   } catch (error) {
-    element("error").textContent = error.message || "Der Schlüssel konnte nicht gelesen werden";
+    element("error").textContent = error.message || "The key could not be read";
   }
 });
 

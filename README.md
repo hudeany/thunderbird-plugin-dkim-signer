@@ -49,12 +49,10 @@ There are no automatic updates. To update, install the new `.xpi` file over the 
 
 ## Configuration
 
-The settings page is currently available in German only.
-
 1. Open the settings of **DKIM Signer** in the add-on manager.
-2. Enter the domain of your sender address (*Absenderdomain*) and a *Selector*, for example `thunderbird`. Use a selector that is not used by any other mail system of this domain.
-3. Paste an existing private key, or generate a new one (*Neuen RSA-Schlüssel erzeugen*).
-4. Save (*Speichern*). The page then shows the DNS record for this key.
+2. Enter the domain of your sender address and a selector, for example `thunderbird`. Use a selector that is not used by any other mail system of this domain.
+3. Paste an existing private key, or generate a new one with **Generate new RSA key**.
+4. Click **Save**. The page then shows the DNS record for this key.
 5. Create this TXT record in the DNS of your domain:
 
 ```

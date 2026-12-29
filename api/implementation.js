@@ -69,7 +69,7 @@ this.dkimSend = class extends ExtensionCommon.ExtensionAPI {
               } catch (error) {
                 // Never send unsigned by accident. Same error handling as in createAndSendMessage
                 console.error("DKIM Signer:", error);
-                this.fail(Cr.NS_ERROR_FAILURE, `DKIM-Signatur fehlgeschlagen, die Nachricht wurde nicht gesendet: ${error.message}`);
+                this.fail(Cr.NS_ERROR_FAILURE, `DKIM signing failed, the message was not sent: ${error.message}`);
                 this.notifyListenerOnStopSending(null, Cr.NS_ERROR_FAILURE, null, null);
                 throw error;
               }

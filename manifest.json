@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "DKIM Signer",
-  "description": "Signiert ausgehende E-Mails lokal mit DKIM (RSA-SHA256 und Ed25519-SHA256).",
+  "description": "Signs outgoing emails locally with DKIM (RSA-SHA256 and Ed25519-SHA256).",
   "version": "1.0.0",
   "author": "Andreas",
   "browser_specific_settings": {

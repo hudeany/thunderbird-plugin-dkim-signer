@@ -135,11 +135,11 @@ const Dkim = (() => {
   async function importPrivateKey(pem, extractable = false) {
     const match = pem.match(/-----BEGIN ((?:[A-Z]+ )*PRIVATE KEY)-----([^-]*)-----END \1-----/);
     if (!match) {
-      throw new Error("Kein privater Schlüssel im PEM-Format gefunden");
+      throw new Error("No private key in PEM format found");
     }
     const [, label, content] = match;
     if (label == "ENCRYPTED PRIVATE KEY" || content.includes(":")) {
-      throw new Error("Passwortgeschützte Schlüssel werden nicht unterstützt");
+      throw new Error("Password protected keys are not supported");
     }
     let der = binaryStringToBytes(atob(content.replace(/\s+/g, "")));
     if (label == "RSA PRIVATE KEY") {
@@ -149,7 +149,7 @@ const Dkim = (() => {
         ...derElement(0x04, der),
       ]));
     } else if (label != "PRIVATE KEY") {
-      throw new Error(`Nicht unterstützter Schlüsseltyp: ${label}`);
+      throw new Error(`Unsupported key type: ${label}`);
     }
 
     // The algorithm identifier is located at the start of the PKCS#8 structure
@@ -168,11 +168,11 @@ const Dkim = (() => {
         "pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, extractable, ["sign"]
       );
       if (key.algorithm.modulusLength < 1024) {
-        throw new Error("RSA-Schlüssel mit weniger als 1024 Bit sind für DKIM nicht zulässig");
+        throw new Error("RSA keys with less than 1024 bits are not allowed for DKIM");
       }
       return { type: "rsa", key };
     }
-    throw new Error("Nur RSA- und Ed25519-Schlüssel werden unterstützt");
+    throw new Error("Only RSA and Ed25519 keys are supported");
   }
 
   /**
