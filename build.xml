@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<project default="build_xpi" name="thunderbird-plugin-dkim-signer">
+	<!-- Artifact name used for the xpi file name -->
+	<property name="artifactId" value="thunderbird-plugin-dkim-signer" />
+
+	<echo message="Java Version: ${java.version}" />
+	<echo message="Ant Version: ${ant.version}" />
+
+	<!-- Strip line breaks so a trailing newline in build.version does not end up in file names -->
+	<loadfile property="version" srcFile="build.version" failonerror="false">
+		<filterchain>
+			<striplinebreaks />
+		</filterchain>
+	</loadfile>
+	<!-- Fallback for local builds without build.version: use the version of manifest.json -->
+	<loadfile property="version" srcFile="manifest.json" encoding="UTF-8">
+		<filterchain>
+			<linecontainsregexp>
+				<regexp pattern="^\s*&quot;version&quot;\s*:" />
+			</linecontainsregexp>
+			<tokenfilter>
+				<replaceregex pattern=".*:\s*&quot;([^&quot;]+)&quot;.*" replace="\1" />
+			</tokenfilter>
+			<striplinebreaks />
+		</filterchain>
+	</loadfile>
+
+	<echo message="artifactId: ${artifactId}" />
+	<echo message="version: ${version}" />
+
+	<property name="buildPath" value="build" />
+	<echo message="buildPath: ${buildPath}" />
+
+	<target name="cleanup_before">
+		<delete dir="${buildPath}" />
+		<mkdir dir="${buildPath}" />
+	</target>
+
+	<!-- Thunderbird only accepts 1 to 4 numbers separated by dots, without leading zeros -->
+	<target name="check_version">
+		<fail message="Invalid add-on version '${version}': only 1 to 4 numbers separated by dots are allowed, e.g. 26.1.0">
+			<condition>
+				<not>
+					<matches string="${version}" pattern="^(0|[1-9][0-9]{0,8})(\.(0|[1-9][0-9]{0,8})){0,3}$" />
+				</not>
+			</condition>
+		</fail>
+	</target>
+
+	<target name="build_xpi" depends="check_version, cleanup_before" description="Create the installable add-on">
+		<!-- Write the version into a copy, the manifest.json in the project stays unchanged -->
+		<copy file="manifest.json" todir="${buildPath}/manifest" encoding="UTF-8" outputencoding="UTF-8">
+			<filterchain>
+				<tokenfilter>
+					<replaceregex pattern="^(\s*&quot;version&quot;\s*:\s*)&quot;[^&quot;]*&quot;" replace="\1&quot;${version}&quot;" />
+				</tokenfilter>
+			</filterchain>
+		</copy>
+
+		<!-- Explicit includes, so no project files or private keys get into the add-on -->
+		<zip destfile="${buildPath}/${artifactId}-${version}.xpi" encoding="UTF-8" whenempty="fail">
+			<fileset dir="${buildPath}/manifest" includes="manifest.json" />
+			<fileset dir=".">
+				<include name="background.js" />
+				<include name="dkim.js" />
+				<include name="api/**" />
+				<include name="options/**" />
+			</fileset>
+		</zip>
+
+		<delete dir="${buildPath}/manifest" />
+	</target>
+</project>

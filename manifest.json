@@ -1,0 +1,32 @@
+{
+  "manifest_version": 2,
+  "name": "DKIM Signer",
+  "description": "Signiert ausgehende E-Mails lokal mit DKIM (RSA-SHA256 und Ed25519-SHA256).",
+  "version": "1.0.0",
+  "author": "Andreas",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "dkim-signer@soderer.de",
+      "strict_min_version": "140.0",
+      "strict_max_version": "153.*"
+    }
+  },
+  "permissions": ["storage"],
+  "background": {
+    "scripts": ["dkim.js", "background.js"]
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "experiment_apis": {
+    "dkimSend": {
+      "schema": "api/schema.json",
+      "parent": {
+        "scopes": ["addon_parent"],
+        "paths": [["dkimSend"]],
+        "script": "api/implementation.js"
+      }
+    }
+  }
+}

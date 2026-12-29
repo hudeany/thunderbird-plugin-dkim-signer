@@ -1,0 +1,20 @@
+[
+  {
+    "namespace": "dkimSend",
+    "events": [
+      {
+        "name": "onBeforeDelivery",
+        "type": "function",
+        "description": "Fired with the final message right before it is handed to the SMTP server. The listener returns the complete DKIM-Signature header(s) including the trailing CRLF, or null to send unsigned. A rejected promise cancels sending.",
+        "parameters": [
+          {
+            "name": "message",
+            "type": "any",
+            "description": "ArrayBuffer with the raw RFC 5322 message"
+          }
+        ],
+        "returns": { "type": "any" }
+      }
+    ]
+  }
+]
